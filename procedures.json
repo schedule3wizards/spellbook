@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "note": "Generator procedures. Steps name tables by selector (see spellbook_gen.py); a reference-class table is never selected. Under --runtime only runtime_ok sources are used. Order matters: the first selector that names one usable table wins, so copy sources are listed before facts sources.",
+  "procedures": {
+    "room": {
+      "name": "room",
+      "description": "B/X-style dungeon room stocking: contents, then for a monster room the wandering monster for the dungeon level, number appearing from the table or the block, treasure from the monster's type or the by-level table.",
+      "args": ["level"],
+      "steps": [
+        {"id": "contents", "kind": "roll",
+         "select": [
+           {"studio": "example-game/data/baked/dungeon_tables.json#stocking", "die": "d%"},
+           {"doc": "bfrpg-4e-jmhimara-gm02", "die": "d%", "has_text": "Trap with Treasure"},
+           {"doc": "basic-fantasy-rpg-rules-r142-pdf", "die": "d%", "has_text": "Trap with Treasure"}
+         ],
+         "gap": "no stocking table was found under the studio root and no store table is usable at runtime"},
+        {"id": "wander", "kind": "wander", "when": {"var": "contents.text", "matches": "^Monster"},
+         "options": [
+           {"levels": [1, 1], "select": {"doc": "dark-dungeons", "title": "Difficulty 1\\)"}},
+           {"levels": [2, 2], "select": {"doc": "dark-dungeons", "title": "Difficulty 2\\)"}},
+           {"levels": [3, 3], "select": {"doc": "dark-dungeons", "title": "Difficulty 3\\)"}},
+           {"levels": [4, 5], "select": {"doc": "dark-dungeons", "title": "Difficulty 4-5\\)"}},
+           {"levels": [6, 7], "select": {"doc": "dark-dungeons", "title": "Difficulty 6-7\\)"}},
+           {"levels": [8, 99], "select": {"doc": "dark-dungeons", "title": "Difficulty 8-10\\)"}},
+           {"levels": [1, 1], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 1"},
+           {"levels": [2, 2], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 2"},
+           {"levels": [3, 3], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 3"},
+           {"levels": [4, 5], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 4-5"},
+           {"levels": [6, 7], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 6-7"},
+           {"levels": [8, 99], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 8+"}
+         ],
+         "note": "Dark Dungeons Difficulty N is read as dungeon level N (Difficulty 8-10 for level 8 and deeper)."},
+        {"id": "monster", "kind": "monster", "when": {"var": "wander", "present": true},
+         "name_from": "wander.name"},
+        {"id": "number", "kind": "number", "when": {"var": "wander", "present": true},
+         "prefer": ["wander.number_cell", "monster.no_appearing_parsed.base"]},
+        {"id": "treasure", "kind": "treasure", "when": {"var": "contents.text", "matches": "^Monster with Treasure"},
+         "letters_from": "monster.treasure_parsed", "contexts": ["lair", "default"],
+         "types": [
+           {"doc": "dark-dungeons", "title": "Treasure Types"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Lair Treasures"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Individual Treasures"}
+         ],
+         "level_table": [
+           {"studio": "example-game/data/baked/dungeon_tables.json#unguarded_treasure"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Unguarded Treasures"}
+         ],
+         "gems": [
+           {"studio": "example-game/data/baked/dungeon_tables.json#gems", "die": "d%"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "die": "d%", "has_text": "Ornamental"}
+         ],
+         "gap": "the monster carries no treasure type and no by-level treasure table is in a usable source"},
+        {"id": "treasure_unguarded", "kind": "treasure",
+         "when": {"var": "contents.text", "matches": "^(Unguarded Treasure|Treasure|Trap with Treasure)"},
+         "types": [],
+         "level_table": [
+           {"studio": "example-game/data/baked/dungeon_tables.json#unguarded_treasure"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Unguarded Treasures"}
+         ],
+         "gems": [
+           {"studio": "example-game/data/baked/dungeon_tables.json#gems", "die": "d%"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "die": "d%", "has_text": "Ornamental"}
+         ],
+         "gap": "no by-level treasure table (unguarded treasure) in a usable source: the studio baked table is absent or unusable and no store table is usable at runtime"},
+        {"id": "trap_special", "kind": "note", "when": {"var": "contents.text", "matches": "^(Trap|Special)"},
+         "text": "Trap and special details are the GM's: the copy and facts sources give prose guidance, not a table."}
+      ]
+    },
+    "encounter": {
+      "name": "encounter",
+      "description": "A wandering monster for the dungeon level, how many, how they react to the party, and whether they stand when blooded.",
+      "args": ["level"],
+      "steps": [
+        {"id": "wander", "kind": "wander",
+         "options": [
+           {"levels": [1, 1], "select": {"doc": "dark-dungeons", "title": "Difficulty 1\\)"}},
+           {"levels": [2, 2], "select": {"doc": "dark-dungeons", "title": "Difficulty 2\\)"}},
+           {"levels": [3, 3], "select": {"doc": "dark-dungeons", "title": "Difficulty 3\\)"}},
+           {"levels": [4, 5], "select": {"doc": "dark-dungeons", "title": "Difficulty 4-5\\)"}},
+           {"levels": [6, 7], "select": {"doc": "dark-dungeons", "title": "Difficulty 6-7\\)"}},
+           {"levels": [8, 99], "select": {"doc": "dark-dungeons", "title": "Difficulty 8-10\\)"}},
+           {"levels": [1, 1], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 1"},
+           {"levels": [2, 2], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 2"},
+           {"levels": [3, 3], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-1"}, "column": "Level 3"},
+           {"levels": [4, 5], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 4-5"},
+           {"levels": [6, 7], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 6-7"},
+           {"levels": [8, 99], "select": {"doc": "bfrpg-4e-jmhimara-gm01", "label": "dungeon-encounters-2"}, "column": "Level 8+"}
+         ]},
+        {"id": "monster", "kind": "monster", "name_from": "wander.name"},
+        {"id": "number", "kind": "number",
+         "prefer": ["wander.number_cell", "monster.no_appearing_parsed.base"]},
+        {"id": "reaction", "kind": "reaction", "die": "2d6",
+         "select": [
+           {"doc": "dark-dungeons", "title": "Reaction Rolls"},
+           {"doc": "bfrpg-4e-jmhimara-combat", "title": "Reaction"}
+         ],
+         "gap": "no reaction table in a usable source"},
+        {"id": "morale", "kind": "morale", "when": {"var": "monster", "present": true},
+         "score_from": "monster.morale",
+         "rule": [
+           {"doc": "dark-dungeons-28528070-pdf", "page": 142, "note": "A morale check is made by rolling 2d6 (equal to or under the morale score stands)"},
+           {"doc": "bfrpg-4e-jmhimara-combat-qmd", "page": 1, "note": "roll 2d6; equal to or less than the Morale score stands; 12 never fails"}
+         ],
+         "gap": "no morale rule document in a usable source"}
+      ]
+    },
+    "treasure": {
+      "name": "treasure",
+      "description": "Treasure for one treasure type letter: coin chances and amounts, gems with base values, jewellery and magic item counts.",
+      "args": ["type"],
+      "steps": [
+        {"id": "treasure", "kind": "treasure", "letters_arg": "type",
+         "types": [
+           {"doc": "dark-dungeons", "title": "Treasure Types"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Lair Treasures"},
+           {"doc": "bfrpg-4e-jmhimara-treasure", "title": "Individual Treasures"}
+         ],
+         "gems": {"doc": "bfrpg-4e-jmhimara-treasure", "die": "d%", "has_text": "Ornamental"},
+         "gap": "no treasure table with this type in a usable source"}
+      ]
+    }
+  }
+}

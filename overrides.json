@@ -1,0 +1,25 @@
+{
+ "rulings": [],
+ "overrides": [
+  {
+   "path": "Example SRD.pdf",
+   "publisher": "Example Publisher",
+   "note": "Template entry: replace with your own reading of each source's licence.",
+   "licences": [
+    "CC-BY-4.0"
+   ],
+   "verdict": "VERIFIED",
+   "class": "copy",
+   "ranges": [],
+   "runtime_ok": true,
+   "credit": "Example SRD (c) Example Publisher, CC BY 4.0",
+   "evidence": {
+    "source": "override",
+    "text": "This work is licensed under CC BY 4.0.",
+    "page": "1"
+   },
+   "licence_read_at": "2026-01-01",
+   "names": []
+  }
+ ]
+}

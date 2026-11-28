@@ -1,0 +1,10 @@
+# The store holds copyrighted text: never commit it.
+store/
+.spellbook/
+*.sqlite
+provenance.ndjson
+tables.ndjson
+blocks.ndjson
+names.ndjson
+__pycache__/
+.pytest_cache/
