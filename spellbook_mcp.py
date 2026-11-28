@@ -161,9 +161,14 @@ def build(tool, a):
     raise ToolError("unknown tool %s" % tool)
 
 
+def child_env():
+    """The CLI's environment: its stdout is a pipe, which Python on Windows encodes cp1252 unless told otherwise."""
+    return dict(os.environ, PYTHONIOENCODING="utf-8")
+
+
 def run(argv, timeout=120):
     p = subprocess.run([sys.executable, str(CLI)] + argv, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=timeout)
+                       errors="replace", timeout=timeout, env=child_env())
     out = p.stdout
     if len(out) > MAX_CHARS:
         out = out[:MAX_CHARS] + "\n[cut at %d characters; narrow the query or lower the limit]" % MAX_CHARS
@@ -312,7 +317,10 @@ def self_test():
     hit = s.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                     "params": {"name": "spellbook_search", "arguments": {"query": "morale", "limit": 3}}})
     assert not hit["result"]["isError"], hit
-    print("self-test: 15 checks pass")
+    q = subprocess.run([sys.executable, "-c", "print(chr(8217) + chr(8212))"], capture_output=True, text=True,
+                       encoding="utf-8", errors="strict", env=child_env())
+    assert q.stdout.strip() == chr(8217) + chr(8212), "A CURLY QUOTE DOES NOT SURVIVE THE PIPE"
+    print("self-test: 16 checks pass")
 
 
 def main(argv=None):
