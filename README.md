@@ -7,6 +7,15 @@ random tables, stat blocks and generators. It also keeps a provenance log of wha
 It also runs as an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can look rules up in your
 books instead of answering from memory, and is told every time which material it may reuse.
 
+![Claude Code answers a grapple question from SRD 5.2.1 through the MCP server, then a CLI search shows an unread source stamped reference](docs/demo.gif)
+
+A real Claude Code session against a store holding SRD 5.2.1 and one page of table notes, replayed at 1.5x, then
+a CLI search on the same store.
+
+<sub>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC,
+available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
+International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</sub>
+
 **The software is MIT. Your books are not.** Spellbook never ships, downloads or shares source material. The
 store it builds stays on your machine, and it holds copyrighted text. Do not commit it, publish it or serve it to
 anyone else.
