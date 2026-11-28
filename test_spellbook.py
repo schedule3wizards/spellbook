@@ -444,6 +444,18 @@ def test_search_falls_back_to_any_word_with_more_words_first(tmp_path, capsys):
     assert len(kept) == 2 and all(sb.MARKER not in line for line in kept[1:])
 
 
+def test_search_miss_names_the_prefix_that_finds_other_endings(tmp_path, capsys):
+    root = tmp_path / "lib"
+    make_library(root)
+    assert ingest(root, FakeBackend()) == 0
+    capsys.readouterr()
+    assert cli(root, "search", "moral") == 1
+    err = capsys.readouterr().err
+    assert "no hits for 'moral'" in err and "mora*" in err
+    assert cli(root, "search", "mora*") == 0
+    assert "gamma-1-pdf  p.2  [copy]  The torchbearer checks [morale]" in capsys.readouterr().out
+
+
 def test_search_fallback_keeps_quoted_phrases_and_clean_queries(tmp_path, capsys):
     root = tmp_path / "lib"
     make_library(root)

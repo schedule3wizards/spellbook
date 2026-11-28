@@ -1434,7 +1434,17 @@ def cmd_search(args: argparse.Namespace) -> int:
         print("no page holds every word; showing pages that hold any of them")
     for doc, page, cls, snip in rows:
         print(f"{result_prefix(cls)}{doc}  p.{page}  [{cls}]  {' '.join(snip.split())}")
+    if not rows:
+        print(miss_hint(args.query), file=sys.stderr)
     return 0 if rows else 1
+
+
+def miss_hint(query: str) -> str:
+    """The line a search with no hits prints: words match whole, so name the prefix that reaches other endings."""
+    words = [w for w in re.findall(r"[^\W\d_]+", query) if len(w) >= 5 and not query.endswith(w + "*")]
+    tip = " ".join(w[:max(4, len(w) - 2)] + "*" for w in words)
+    return (f"no hits for {query!r}. Words match whole, so {tip} also reaches other endings."
+            if tip else f"no hits for {query!r}. Fewer words, or a prefix ending in *, widens it.")
 
 
 def resolve_doc(db: sqlite3.Connection, name: str) -> tuple[str | None, list[str]]:
